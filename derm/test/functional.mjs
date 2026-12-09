@@ -141,8 +141,13 @@ t('doctor cannot book walk-in', (await post('/api/staff/appointments', { doctorI
 t('reception cannot write clinical notes', (await post('/api/staff/patient/+966500000003', { text: 'ملاحظة' }, recepTok)).s === 403);
 
 // reception books a walk-in
-const avW = (await J(`/api/availability?doctorId=2&date=${openDay.date}`)).b; const freeW = avW.slots.filter(x => x.available !== false && !x.taken && !x.booked); const wTime = (freeW[freeW.length - 1] || { time: '09:00' }).time;
-const walkin = await post('/api/staff/appointments', { doctorId: 2, date: openDay.date, time: wTime, name: 'زائر الاستقبال', phone: '0503334455' }, recepTok);
+let wDate = openDay.date, wTime = '09:00', freeW = [];
+for (const d of days) {
+  const av = (await J(`/api/availability?doctorId=2&date=${d.date}`)).b;
+  freeW = (av.slots || []).filter(x => x.available !== false && !x.taken && !x.booked);
+  if (freeW.length) { wDate = d.date; wTime = freeW[freeW.length - 1].time; break; }
+}
+const walkin = await post('/api/staff/appointments', { doctorId: 2, date: wDate, time: wTime, name: 'زائر الاستقبال', phone: '0503334455' }, recepTok);
 t('reception walk-in booked', walkin.s === 201 && /^MD-/.test(walkin.b.ref));
 
 // patient privacy: reception gets no clinical notes; doctor gets own patients only
