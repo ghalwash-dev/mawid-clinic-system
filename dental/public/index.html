@@ -441,8 +441,18 @@ function gotoStep(n){
     s.classList.toggle('on', k===n);
     s.classList.toggle('done', k<n);
   });
+  const pane = document.querySelector('.pane[data-pane="' + n + '"]');
+  const head = pane && pane.querySelector('h3');
+  if (head) { if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
   document.getElementById('book').scrollIntoView({behavior:'smooth',block:'start'});
 }
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (!t || !t.getAttribute) return;
+  if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+  if (t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
+  if (t.getAttribute('role') === 'button') { e.preventDefault(); t.click(); }
+});
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>gotoStep(+b.dataset.back));
 
 // settings + banner
@@ -460,7 +470,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>gotoStep(+b.da
   $('#stSpecs').textContent = specs.length;
   const SPEC_IMG = {'كشف وتشخيص':'/img/checkup.jpg','تنظيف وتلميع':'/img/cleaning.jpg','حشوات وترميم':'/img/filling.jpg','تبييض الأسنان':'/img/whitening.jpg','زراعة الأسنان':'/img/implant.jpg','تقويم الأسنان':'/img/ortho.jpg'};
   $('#specGrid').innerHTML = specs.map(s=>`
-    <div class="spec" data-id="${s.id}" data-name="${s.name}">
+    <div class="spec" data-id="${s.id}" data-name="${s.name}" tabindex="0" role="button">
       <img src="${SPEC_IMG[s.name]||'/img/internal.jpg'}" alt="${s.name}" loading="lazy">
       <span class="tick">✓</span>
       <div class="lb"><b>${s.name}</b><span>${s.doctors} ${s.doctors===1?'طبيب':'أطباء'}</span></div>
@@ -477,7 +487,7 @@ async function loadDoctors(){
   const docs = (await J('/api/doctors?specialtyId='+state.spec.id)).b || [];
   $('#docHint').textContent = 'تخصص '+state.spec.name+' — كل الأسعار بالريال السعودي وتشمل الكشف.';
   $('#docList').innerHTML = docs.map((d,i)=>`
-    <div class="docrow" data-i="${i}">
+    <div class="docrow" data-i="${i}" tabindex="0" role="button">
       <div class="avatar ${AV[d.id%AV.length]}">${initials(d.name)}</div>
       <div class="who"><b>${d.name}</b><span class="tt">${d.title} ${d.specialty}</span>
         <p>${d.bio||''}</p>
@@ -525,7 +535,7 @@ async function loadDays(){
   $('#slotHint').textContent = state.doc.name+' — '+state.doc.title+' '+state.doc.specialty;
   $('#dayStrip').innerHTML = days.map(d=>{
     const dm = d.date.slice(8), mo = d.date.slice(5,7);
-    return `<div class="day ${d.closed||!d.open_slots?'off':''}" data-date="${d.date}" data-off="${d.closed||!d.open_slots?1:0}">
+    return `<div class="day ${d.closed||!d.open_slots?'off':''}" data-date="${d.date}" data-off="${d.closed||!d.open_slots?1:0}" tabindex="0" role="button">
       ${d.date===today?'<span class="today-tag">اليوم</span>':d.date===tomorrow?'<span class="today-tag">غداً</span>':''}
       <div class="wd">${WD[d.weekday]}</div><div class="dm">${dm}/${mo}</div>
       <div class="sl">${d.closed?'مغلق':(d.open_slots?d.open_slots+' متاح':'مكتمل')}</div>
@@ -553,7 +563,7 @@ async function loadSlots(){
   const open = av.slots.filter(s=>s.available);
   if (!open.length) { $('#slotArea').innerHTML = `<div class="empty-note">كل مواعيد هذا اليوم محجوزة. سجّل في قائمة الانتظار ونوصلك أول ما يتوفر موعد.</div>` + waitlistBox(); bindWaitlist(); return; }
   $('#slotArea').innerHTML = '<div class="slotgrid">'+av.slots.map(s=>
-    `<div class="slot ${s.available?'':'taken'}" data-t="${s.available?s.time:''}">${s.time}</div>`).join('')+'</div>';
+    `<div class="slot ${s.available?'':'taken'}" data-t="${s.available?s.time:''}"${s.available?' tabindex="0" role="button"':''}>${s.time}</div>`).join('')+'</div>';
   document.querySelectorAll('.slot[data-t]').forEach(el=>{
     if (!el.dataset.t) return;
     el.onclick=()=>{ state.time = el.dataset.t; fillForm(); };
