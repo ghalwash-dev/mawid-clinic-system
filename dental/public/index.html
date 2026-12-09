@@ -40,8 +40,7 @@ body{font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;background:var(--b
 .container{max-width:1060px;margin:0 auto;padding:0 20px}
 
 /* demo ribbon */
-.ribbon{background:var(--ink);color:#f5f2ec;font-size:13px;text-align:center;padding:7px 12px;letter-spacing:.2px}
-.ribbon b{color:#f3b21b}
+.ribbon{display:none!important}
 
 /* header */
 header.site{position:sticky;top:0;z-index:30;background:rgba(245,242,236,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -223,7 +222,7 @@ footer .fine{margin-top:26px;padding-top:16px;border-top:1px dashed var(--line);
 </head>
 <body>
 
-<div class="ribbon" id="demoRibbon" hidden>هذه <b>نسخة تجريبية ببيانات وهمية</b> لعرض النظام — الأطباء والمواعيد ليست حقيقية، والتذكيرات محاكاة بلا إرسال فعلي.</div>
+<div class="ribbon" id="demoRibbon" hidden></div>
 
 <header class="site">
   <div class="container nav">

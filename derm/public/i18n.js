@@ -70,7 +70,7 @@ window.I18N = (() => {
     'ابتسامتك تبدأ بموعد<br><span class="hl">خلال دقيقة</span>، بدون اتصال ولا انتظار':'Your smile starts with an appointment<br><span class="hl">in one minute</span>, no calls, no waiting',
     'بشرتك تستاهل موعد<br><span class="hl">خلال دقيقة</span>، بدون اتصال ولا انتظار':'Your skin deserves an appointment<br><span class="hl">in one minute</span>, no calls, no waiting',
     '<span class="dot"></span> الحجز متاح الآن — تأكيد فوري':'<span class="dot"></span> Booking open now — instant confirmation',
-    'هذه <b>نسخة تجريبية ببيانات وهمية</b> لعرض النظام — الأطباء والمواعيد ليست حقيقية، والتذكيرات محاكاة بلا إرسال فعلي.':'This is a <b>demo build with sample data</b> — doctors and appointments are not real, and reminders are simulated, nothing is actually sent.',
+    'عرض توضيحي':'Demo',
     'التذكيرات في هذه النسخة <b>محاكاة</b> — لا تُرسل رسائل حقيقية.':'Reminders in this build are <b>simulated</b> — no real messages are sent.'
   };
   const rules = [
