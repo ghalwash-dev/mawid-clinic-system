@@ -25,7 +25,7 @@ window.I18N = (() => {
     'بياناتك الصحية ليست بضاعة':'Your health data is not a product',
     'روابط':'Links','متابعة أو إلغاء حجز':'Manage or cancel a booking','سياسة الخصوصية':'Privacy policy','دخول الموظفين':'Staff login',
     'الدوام':'Working hours','السبت — الخميس: ٩ ص — ٩ م':'Sat–Thu: 9 AM – 9 PM','الجمعة: مغلق':'Friday: closed',
-    'نظام موعد — نسخة عرض. الأسعار والمواعيد المعروضة تجريبية، والتأكيد النهائي دائما من العيادة.':'Mawid system — demo build. Prices and appointments shown are demo data; the clinic always confirms finally.',
+    'نظام موعد. التأكيد النهائي دائما من العيادة.':'Mawid system. Final confirmation always comes from the clinic.',
     'الأحد':'Sunday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الخميس':'Thursday','الجمعة':'Friday','السبت':'Saturday','مدة الموعد':'Duration','تخصص':'Specialty','كل الأسعار بالريال السعودي وتشمل الكشف.':'All prices are in Saudi Riyal and include the consultation.','تشمل الكشف':'including the consultation','انسخ رقم الحجز':'Copy booking ref','تم النسخ ✓':'Copied ✓','أقرب موعد':'Nearest','اليوم':'Today','غداً':'Tomorrow','اختار اليوم من الأعلى لعرض الأوقات.':'Pick a day above to see times.',
     'مغلق':'Closed','مكتمل':'Full','ر.س':'SAR','دقيقة':'min','كشف':'Consultation','جديد':'new',
     'نوع الزيارة':'Visit type','التاريخ':'Date','الوقت':'Time','السعر':'Price','الجوال':'Mobile','محجوز':'Booked','ملغي':'Canceled','مكتمل':'Done','حاضر':'Arrived','لم يحضر':'No-show',
@@ -33,8 +33,7 @@ window.I18N = (() => {
     'أدخل رقم الحجز اللي وصلك عند التأكيد (مثل MD-1234).':'Enter the reference you got at confirmation (e.g. MD-1234).','عرض الحجز':'Show booking','تفاصيل الحجز':'Booking details',
     'أكد رقم جوالك للإلغاء':'Confirm your mobile to cancel','إلغاء الحجز':'Cancel booking','تحميل للتقويم':'Download calendar file','هذا الحجز ملغي.':'This booking is canceled.',
     'تم إلغاء الحجز. لو كان فيه منتظرين على قائمة الانتظار، وصلهم تنبيه (محاكاة).':'Booking canceled. If anyone was on the waitlist, they were notified (simulated).',
-    'ما عندك رقم الحجز؟ تواصل مع الاستقبال في العيادة.':'No reference? Contact the clinic reception.','نظام موعد — نسخة عرض تجريبية':'Mawid system — demo build',
-    'اختار التخصص والطبيب والوقت اللي يناسبك، وسجل بياناتك مرة واحدة. يوصلك تأكيد فوري برقم حجز، وتذكير قبل موعدك — وإلغاؤك مجاني حسب سياسة العيادة.':'Pick the specialty, doctor and time that suit you and enter your details once. You get instant confirmation with a booking ref, a reminder before your visit, and free cancellation per clinic policy.',
+    'ما عندك رقم الحجز؟ تواصل مع الاستقبال في العيادة.':'No reference? Contact the clinic reception.','اختار التخصص والطبيب والوقت اللي يناسبك، وسجل بياناتك مرة واحدة. يوصلك تأكيد فوري برقم حجز، وتذكير قبل موعدك — وإلغاؤك مجاني حسب سياسة العيادة.':'Pick the specialty, doctor and time that suit you and enter your details once. You get instant confirmation with a booking ref, a reminder before your visit, and free cancellation per clinic policy.',
     'اختار الخدمة والطبيب والوقت اللي يناسبك، وسجل بياناتك مرة واحدة. يوصلك تأكيد فوري برقم حجز، وتذكير قبل موعدك — وإلغاؤك مجاني حسب سياسة العيادة.':'Pick the service, doctor and time that suit you and enter your details once. You get instant confirmation with a booking ref, a reminder before your visit, and free cancellation per clinic policy.',
     'اختار الخدمة والأخصائية والوقت اللي يناسبك، وسجلي بياناتك مرة واحدة. يوصلك تأكيد فوري برقم حجز، وتذكير قبل موعدك — وإلغاؤك مجاني حسب سياسة العيادة.':'Pick the service, specialist and time that suit you and enter your details once. You get instant confirmation with a booking ref, a reminder before your visit, and free cancellation per clinic policy.',
     // Mawid polyclinic catalog
@@ -70,7 +69,6 @@ window.I18N = (() => {
     'ابتسامتك تبدأ بموعد<br><span class="hl">خلال دقيقة</span>، بدون اتصال ولا انتظار':'Your smile starts with an appointment<br><span class="hl">in one minute</span>, no calls, no waiting',
     'بشرتك تستاهل موعد<br><span class="hl">خلال دقيقة</span>، بدون اتصال ولا انتظار':'Your skin deserves an appointment<br><span class="hl">in one minute</span>, no calls, no waiting',
     '<span class="dot"></span> الحجز متاح الآن — تأكيد فوري':'<span class="dot"></span> Booking open now — instant confirmation',
-    'عرض توضيحي':'Demo',
     'التذكيرات في هذه النسخة <b>محاكاة</b> — لا تُرسل رسائل حقيقية.':'Reminders in this build are <b>simulated</b> — no real messages are sent.'
   };
   const rules = [

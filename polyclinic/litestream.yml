@@ -1,5 +1,17 @@
-access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
-secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+# Free-tier friendly: fewer replica operations.
+# Backblaze B2 bills every upload, delete and list as a transaction; the
+# default 1s sync writes (and later deletes) one L0 file per second of change,
+# which burns the free daily Class C cap. 60s sync keeps the cost small.
+sync-interval: 60s
+l0-retention: 10m
+l0-retention-check-interval: 60s
+snapshot:
+  interval: 24h
+  retention: 24h
+levels:
+  - interval: 5m
+  - interval: 1h
+  - interval: 6h
 dbs:
   - path: ${DB_PATH}
     replica:
@@ -7,3 +19,5 @@ dbs:
       bucket: ${REPLICA_BUCKET}
       path: ${REPLICA_PATH}
       endpoint: ${REPLICA_ENDPOINT}
+      access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+      secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}

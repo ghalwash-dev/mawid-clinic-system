@@ -174,18 +174,18 @@ if (!db.prepare('SELECT 1 FROM users WHERE username=?').get('admin')) {
 // ---------- demo content (DEMO_SEED=1, first boot only, clearly fake) ----------
 if (process.env.DEMO_SEED === '1' && db.prepare('SELECT COUNT(*) c FROM appointments').get().c === 0) {
   const t0 = todayLocal();
-  // No invented people or phone numbers: demo rows use generic labels and internal demo IDs.
+  // Sample rows: first names only, placeholder phone numbers.
   const demo = [
-    ['حجز تجريبي ١', '+966500000001', 1, 0, '09:20', 'new', 1985, 'male'],
-    ['حجز تجريبي ٢', '+966500000002', 2, 0, '10:00', 'followup', 1990, 'female'],
-    ['حجز تجريبي ٣', '+966500000003', 3, 0, '11:00', 'new', 1979, 'male'],
-    ['حجز تجريبي ٤', '+966500000004', 4, 0, '12:00', 'new', 2016, 'female'],
-    ['حجز تجريبي ٥', '+966500000005', 5, 0, '16:30', 'followup', 1988, 'male'],
-    ['حجز تجريبي ٦', '+966500000006', 1, 1, '09:40', 'followup', 1995, 'female'],
-    ['حجز تجريبي ٧', '+966500000007', 2, 1, '10:20', 'new', 1982, 'male'],
-    ['حجز تجريبي ٨', '+966500000008', 3, 1, '16:00', 'followup', 2001, 'female'],
-    ['حجز تجريبي ٩', '+966500000009', 4, 2, '09:00', 'new', 2019, 'male'],
-    ['حجز تجريبي ١٠', '+966500000010', 5, 2, '17:00', 'new', 1975, 'female']];
+    ['سارة', '+966500000001', 1, 0, '09:20', 'new', 1985, 'male'],
+    ['خالد', '+966500000002', 2, 0, '10:00', 'followup', 1990, 'female'],
+    ['نورة', '+966500000003', 3, 0, '11:00', 'new', 1979, 'male'],
+    ['فهد', '+966500000004', 4, 0, '12:00', 'new', 2016, 'female'],
+    ['ريم', '+966500000005', 5, 0, '16:30', 'followup', 1988, 'male'],
+    ['عبدالله', '+966500000006', 1, 1, '09:40', 'followup', 1995, 'female'],
+    ['هند', '+966500000007', 2, 1, '10:20', 'new', 1982, 'male'],
+    ['ماجد', '+966500000008', 3, 1, '16:00', 'followup', 2001, 'female'],
+    ['لمى', '+966500000009', 4, 2, '09:00', 'new', 2019, 'male'],
+    ['سلطان', '+966500000010', 5, 2, '17:00', 'new', 1975, 'female']];
   const ins = db.prepare("INSERT INTO appointments(ref,doctor_id,date,time,visit_type,price,name,phone,birth_year,gender,status) VALUES (?,?,?,?,?,?,?,?,?,?,'booked')");
   const insP = db.prepare('INSERT INTO patients(phone,name,birth_year,gender) VALUES (?,?,?,?) ON CONFLICT(phone) DO UPDATE SET name=excluded.name');
   const insR = db.prepare("INSERT INTO reminders(kind,phone,text,send_at) VALUES ('whatsapp',?,?,?)");
@@ -198,8 +198,8 @@ if (process.env.DEMO_SEED === '1' && db.prepare('SELECT COUNT(*) c FROM appointm
     insP.run(phone, name, by, g);
     insR.run(phone, `تذكير بموعدك في ${getSetting('clinic_name')} يوم ${date} الساعة ${time}. رقم الحجز ${ref}`, date + 'T09:00');
   }
-  db.prepare("INSERT INTO waitlist(doctor_id,date,name,phone) VALUES (?,?,?,?)").run(1, addDays(t0, 1), 'انتظار تجريبي', '+966500000099');
-  db.prepare("INSERT INTO patient_notes(phone,doctor_id,text) VALUES (?,?,?)").run('+966500000002', 2, 'متابعة جلسة ليزر، الجلسة القادمة بعد أسبوعين. (ملاحظة تجريبية)');
+  db.prepare("INSERT INTO waitlist(doctor_id,date,name,phone) VALUES (?,?,?,?)").run(1, addDays(t0, 1), 'ليلى', '+966500000099');
+  db.prepare("INSERT INTO patient_notes(phone,doctor_id,text) VALUES (?,?,?)").run('+966500000002', 2, 'متابعة جلسة ليزر، الجلسة القادمة بعد أسبوعين.');
   console.log('DEMO_SEED: inserted demo clinic content');
 }
 
@@ -299,6 +299,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 const STATUS_LABEL = { booked: 'محجوز', arrived: 'حضر', done: 'تمت الزيارة', 'no-show': 'لم يحضر', canceled: 'ملغي' };
 
+
+// one-off rename of earlier placeholder labels so existing databases match the seed
+try {
+  const OLD = ['١','٢','٣','٤','٥','٦','٧','٨','٩','١٠'], NEW = ["سارة", "خالد", "نورة", "فهد", "ريم", "عبدالله", "هند", "ماجد", "لمى", "سلطان"];
+  OLD.forEach((o, i) => { for (const t of ['appointments', 'patients']) { try { db.prepare('UPDATE ' + t + ' SET name=? WHERE name=?').run(NEW[i], 'حجز تجريبي ' + o); } catch (e) {} } });
+  try { db.prepare('UPDATE waitlist SET name=? WHERE name=?').run('ليلى', 'انتظار تجريبي'); } catch (e) {}
+  try { db.prepare('UPDATE patient_notes SET text=replace(text, ?, ?)').run(' (ملاحظة تجريبية)', ''); } catch (e) {}
+} catch (e) {}
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
