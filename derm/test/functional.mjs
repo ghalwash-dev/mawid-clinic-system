@@ -18,7 +18,7 @@ const post = (u, body, tok) => J(u, { method: 'POST', headers: { 'Content-Type':
 const home = await fetch(BASE + '/'); const html = await home.text();
 t('GET / is 200', home.status === 200);
 t('page is Arabic RTL', html.includes('dir="rtl"') && html.includes('lang="ar"'));
-t('demo banner present in demo mode', html.includes('نسخة تجريبية'));
+t('no banner text in page', !html.includes('نسخة تجريبية'));
 t('SEO title', /<title>[^<]*إشراقة[^<]*<\/title>/.test(html));
 t('SEO meta description', html.includes('name="description"'));
 t('SEO canonical', html.includes('rel="canonical"'));
@@ -141,7 +141,8 @@ t('doctor cannot book walk-in', (await post('/api/staff/appointments', { doctorI
 t('reception cannot write clinical notes', (await post('/api/staff/patient/+966500000003', { text: 'ملاحظة' }, recepTok)).s === 403);
 
 // reception books a walk-in
-const walkin = await post('/api/staff/appointments', { doctorId: 2, date: openDay.date, time: '09:00', name: 'زائر الاستقبال', phone: '0503334455' }, recepTok);
+const avW = (await J(`/api/availability?doctorId=2&date=${openDay.date}`)).b; const freeW = avW.slots.filter(x => x.available !== false && !x.taken && !x.booked); const wTime = (freeW[freeW.length - 1] || { time: '09:00' }).time;
+const walkin = await post('/api/staff/appointments', { doctorId: 2, date: openDay.date, time: wTime, name: 'زائر الاستقبال', phone: '0503334455' }, recepTok);
 t('reception walk-in booked', walkin.s === 201 && /^MD-/.test(walkin.b.ref));
 
 // patient privacy: reception gets no clinical notes; doctor gets own patients only
