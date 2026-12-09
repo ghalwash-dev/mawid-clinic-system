@@ -1,0 +1,12 @@
+{
+  "name": "mawid-clinic",
+  "version": "1.0.0",
+  "description": "Mawid - clinic booking & management system (Arabic-first, Saudi clinics)",
+  "main": "server.js",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/functional.mjs && node test/security.mjs && node test/prod.mjs"
+  },
+  "license": "ISC"
+}

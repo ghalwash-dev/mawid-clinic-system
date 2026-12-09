@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: mawid-polyclinic
+    runtime: docker
+    plan: free
+    rootDir: polyclinic
+    envVars:
+      - {key: NODE_ENV, value: production}
+      - {key: DEMO_SEED, value: "1"}
+      - {key: DEMO_MODE, value: "1"}
+      - {key: ADMIN_PASSWORD, generateValue: true}
+  - type: web
+    name: mawid-dental
+    runtime: docker
+    plan: free
+    rootDir: dental
+    envVars:
+      - {key: NODE_ENV, value: production}
+      - {key: DEMO_SEED, value: "1"}
+      - {key: DEMO_MODE, value: "1"}
+      - {key: ADMIN_PASSWORD, generateValue: true}
+  - type: web
+    name: mawid-derm
+    runtime: docker
+    plan: free
+    rootDir: derm
+    envVars:
+      - {key: NODE_ENV, value: production}
+      - {key: DEMO_SEED, value: "1"}
+      - {key: DEMO_MODE, value: "1"}
+      - {key: ADMIN_PASSWORD, generateValue: true}

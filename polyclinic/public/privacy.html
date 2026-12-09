@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية — نظام موعد للعيادات</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/tajawal-400-arabic.woff2') format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/tajawal-400-latin.woff2') format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/tajawal-500-arabic.woff2') format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/tajawal-500-latin.woff2') format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/tajawal-700-arabic.woff2') format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/tajawal-700-latin.woff2') format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/tajawal-800-arabic.woff2') format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/tajawal-800-latin.woff2') format('woff2')}
+
+:root{--bg:#f5f2ec;--surface:#fff;--ink:#1c2b27;--muted:#5f6f6a;--primary:#0d6b5d;--primary-d:#0a4f45;--line:#e4ddd1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+a{color:var(--primary)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;margin-bottom:30px}
+.mark{width:36px;height:36px;border-radius:11px;background:var(--primary);display:grid;place-items:center}
+h1{font-size:26px;margin-bottom:8px}
+.upd{color:var(--muted);font-size:13px;margin-bottom:30px}
+h2{font-size:18px;margin:28px 0 10px;color:var(--primary-d)}
+p,li{font-size:14.5px}
+ul{padding-right:22px;margin:8px 0}
+li{margin-bottom:6px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:14px 0}
+.lang-sw{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 13px inherit;cursor:pointer;font-family:inherit}
+.lang-sw:hover{border-color:var(--primary);color:var(--primary)}
+</style>
+<script>if(localStorage.getItem("mawid-lang")==="en")document.documentElement.classList.add("i18n-boot")</script>
+<style>.i18n-boot body{visibility:hidden}</style>
+<script src="/i18n.js"></script>
+</head>
+<body>
+<main>
+<div style="display:flex;justify-content:space-between;align-items:center"><a class="brand" href="/"><span class="mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="4.5" width="18" height="16.5" rx="4" stroke="#fff" stroke-width="1.7"/><path d="M12 9.5v6M9 12.5h6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M8 2.8v3M16 2.8v3" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg></span><span>نظام موعد</span></a><button class="lang-sw" id="langSw" type="button" aria-label="English">EN</button></div>
+<h1>سياسة الخصوصية</h1>
+<p class="upd">آخر تحديث: ديسمبر 2026 — مكتوبة لتُفهم، لا لتُوقَّع بلا قراءة.</p>
+
+<h2>المبدأ الحاكم: أقل قدر من البيانات</h2>
+<p>هذا النظام مبني على أن بيانات المريض الصحية أمانة، لا مورد. لذلك لا نجمع إلا ما يلزم لتشغيل الموعد فعلا:</p>
+<div class="box"><ul>
+  <li><b>نجمع:</b> الاسم، رقم الجوال السعودي، واختياريا سنة الميلاد والجنس وملاحظة قصيرة للاستقبال.</li>
+  <li><b>لا نجمع:</b> هوية وطنية، عنوان سكن، بريد إلكتروني، بيانات تأمين، سجل مرضي مفصل، ولا أي تتبع إعلاني أو تحليلات طرف ثالث.</li>
+  <li><b>لا حسابات:</b> لا نطلب إنشاء حساب أو كلمة سر من المريض أصلا.</li>
+</ul></div>
+
+<h2>من يرى ماذا داخل العيادة</h2>
+<ul>
+  <li><b>موظف الاستقبال:</b> الاسم والجوال والمواعيد وملاحظات الاستقبال فقط. <b>لا يرى الملاحظات الطبية إطلاقا.</b></li>
+  <li><b>الطبيب:</b> ملف مرضاه هو فقط، ويشمل الملاحظات الطبية التي يكتبها.</li>
+  <li><b>المدير:</b> كل شيء لأغراض التشغيل، وتسجيل دخوله منفصل.</li>
+</ul>
+
+<h2>الملاحظات الطبية</h2>
+<p>الملاحظات الطبية يكتبها الطبيب وتُحفظ منفصلة عن بيانات الحجز. لا تظهر في صفحات الحجز العامة، ولا للاستقبال، ولا تُصدَّر في تقارير الإدارة.</p>
+
+<h2>الاحتفاظ بالبيانات</h2>
+<p>تبقى البيانات على خادم العيادة فقط (قاعدة بيانات محلية، لا سحابة طرف ثالث). تحدد العيادة مدة الاحتفاظ حسب الأنظمة السعودية، ويمكن حذف ملف أي مريض بناء على طلبه عبر الاستقبال.</p>
+
+<h2>التذكيرات</h2>
+<p>تُرسل التذكيرات لرقم جوال المريض بخصوص موعده فقط (تأكيد، تذكير قبل يوم وقبل ٣ ساعات، إشعار قائمة الانتظار). لا رسائل تسويقية. في النسخة التجريبية كل الرسائل <b>محاكاة موسومة بوضوح</b> ولا يُرسل شيء فعليا.</p>
+
+<h2>التوافق النظامي</h2>
+<p>صُمم النظام مع مراعاة نظام حماية البيانات الشخصية السعودي (PDPL): التقليل، تحديد الغرض، ضبط الصلاحيات، وحق المريض في طلب حذف بياناته. القرار النظامي النهائي عن موقع تخزين البيانات (داخل/خارج السعودية) مسؤولية العيادة المشغِّلة، والنظام يعمل كاملا على استضافة داخل السعودية أو الخليج.</p>
+
+<h2>تواصل</h2>
+<p>لأي طلب يخص بياناتك (اطلاع، تصحيح، حذف): راجع استقبال العيادة مباشرة.</p>
+</main>
+</body>
+</html>
