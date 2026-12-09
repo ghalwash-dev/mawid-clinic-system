@@ -23,6 +23,7 @@ const SEC_HEADERS = {
 };
 
 const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'data.db'));
+db.exec('PRAGMA journal_mode = WAL;');
 db.exec(`
 CREATE TABLE IF NOT EXISTS specialties(
   id INTEGER PRIMARY KEY AUTOINCREMENT,

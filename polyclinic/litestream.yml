@@ -1,0 +1,9 @@
+access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+dbs:
+  - path: ${DB_PATH}
+    replica:
+      type: s3
+      bucket: ${REPLICA_BUCKET}
+      path: ${REPLICA_PATH}
+      endpoint: ${REPLICA_ENDPOINT}
