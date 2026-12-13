@@ -101,7 +101,15 @@ CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL DE
 const pad = n => String(n).padStart(2, '0');
 const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const toHM = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
-function todayLocal() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+// Every date and time on the site is wall-clock time in the clinic's own timezone,
+// so "now" has to be read in that timezone too (the host itself runs in UTC).
+const SITE_TZ = process.env.SITE_TZ || 'Asia/Riyadh';
+const tzFmt = new Intl.DateTimeFormat('en-CA', { timeZone: SITE_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function nowLocal() {
+  const p = {}; for (const part of tzFmt.formatToParts(new Date())) p[part.type] = part.value;
+  return { date: p.year + '-' + p.month + '-' + p.day, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+function todayLocal() { return nowLocal().date; }
 function addDays(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function saudiPhone(raw) {
   const p = String(raw || '').replace(/[\s-]/g, '');
@@ -223,8 +231,8 @@ function daySlots(dateISO, doctor) {
   if (!win) return { slots: [], closed: true, reason: 'لا يعمل هذا اليوم' };
   const brks = doctorBreaks(doctor.id, wd);
   const dur = doctor.slot_min || 20;
-  const now = new Date(); const isToday = dateISO === todayLocal();
-  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const now = nowLocal(); const isToday = dateISO === now.date;
+  const nowMin = now.min;
   const slots = [];
   for (let m = win.open; m + dur <= win.close; m += dur) {
     if (isToday && m <= nowMin) continue;
@@ -352,6 +360,7 @@ const server = http.createServer(async (req, res) => {
       const doc = db.prepare('SELECT * FROM doctors WHERE id=? AND active=1').get(did);
       if (!doc) return send(res, 400, { error: 'طبيب غير صالح' });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || isNaN(new Date(date + 'T00:00:00'))) return send(res, 400, { error: 'date' });
+      if (date < todayLocal()) return send(res, 200, { closed: true, past: true, slots: [] });
       const { slots, closed, reason } = daySlots(date, doc);
       if (closed) return send(res, 200, { closed: true, reason, slots: [] });
       const taken = new Set(db.prepare("SELECT time FROM appointments WHERE doctor_id=? AND date=? AND status IN ('booked','arrived')").all(did, date).map(r => r.time));
@@ -369,7 +378,10 @@ const server = http.createServer(async (req, res) => {
       if (!doc) return send(res, 400, { error: 'طبيب غير صالح' });
       const vt = b.visitType === 'followup' ? 'followup' : 'new';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '') || isNaN(new Date(b.date + 'T00:00:00')) || !/^\d{2}:\d{2}$/.test(b.time || '')) return send(res, 400, { error: 'تاريخ أو وقت غير صالح' });
-      if (b.date < todayLocal() || b.date > addDays(todayLocal(), BOOKING_DAYS - 1)) return send(res, 400, { error: `الحجز متاح خلال ${BOOKING_DAYS} يوما فقط` });
+      const now = nowLocal();
+      if (b.date < now.date) return send(res, 400, { error: 'هذا التاريخ مضى، اختر تاريخا من اليوم أو بعده' });
+      if (b.date > addDays(now.date, BOOKING_DAYS - 1)) return send(res, 400, { error: `الحجز متاح خلال ${BOOKING_DAYS} يوما فقط` });
+      if (b.date === now.date && toMin(b.time) <= now.min) return send(res, 400, { error: 'هذا الوقت مضى، اختر وقتا آخر' });
       const { slots, closed } = daySlots(b.date, doc);
       if (closed || !slots.includes(b.time)) return send(res, 400, { error: 'الموعد غير متاح' });
       const by = b.birthYear ? Number(b.birthYear) : null;
@@ -391,7 +403,7 @@ const server = http.createServer(async (req, res) => {
       const dayBefore = addDays(b.date, -1);
       if (dayBefore >= todayLocal()) queueReminder(phone, `تذكير بموعدك غدا في ${clinic} مع ${doc.name} الساعة ${b.time}. رقم الحجز ${ref}. للإلغاء من صفحة "حجزي".`, dayBefore + 'T18:00');
       const before3h = toMin(b.time) - 180;
-      if (b.date > todayLocal() || before3h > (new Date().getHours() * 60 + new Date().getMinutes())) queueReminder(phone, `موعدك اليوم في ${clinic} الساعة ${b.time} مع ${doc.name}. نتمنى لك دوام الصحة.`, b.date + 'T' + toHM(Math.max(0, before3h)));
+      if (b.date > now.date || before3h > now.min) queueReminder(phone, `موعدك اليوم في ${clinic} الساعة ${b.time} مع ${doc.name}. نتمنى لك دوام الصحة.`, b.date + 'T' + toHM(Math.max(0, before3h)));
       const waNum = getSetting('whatsapp_number');
       const waText = encodeURIComponent(`حجز جديد: ${doc.name} (${vt === 'new' ? 'كشف جديد' : 'متابعة'}) يوم ${b.date} الساعة ${b.time}. رقم الحجز ${ref}. الاسم: ${name}`);
       return send(res, 201, {
@@ -412,7 +424,8 @@ const server = http.createServer(async (req, res) => {
       const doc = db.prepare('SELECT id FROM doctors WHERE id=? AND active=1').get(Number(b.doctorId));
       if (!doc) return send(res, 400, { error: 'طبيب غير صالح' });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '') || isNaN(new Date(b.date + 'T00:00:00'))) return send(res, 400, { error: 'تاريخ غير صالح' });
-      if (b.date < todayLocal() || b.date > addDays(todayLocal(), BOOKING_DAYS - 1)) return send(res, 400, { error: `خلال ${BOOKING_DAYS} يوما فقط` });
+      if (b.date < todayLocal()) return send(res, 400, { error: 'هذا التاريخ مضى، اختر تاريخا من اليوم أو بعده' });
+      if (b.date > addDays(todayLocal(), BOOKING_DAYS - 1)) return send(res, 400, { error: `خلال ${BOOKING_DAYS} يوما فقط` });
       if (!rateOk(ip)) return send(res, 429, { error: 'كثرة محاولات، جرب بعد ساعة' });
       db.prepare('INSERT INTO waitlist(doctor_id,date,name,phone) VALUES (?,?,?,?)').run(doc.id, b.date, name, phone);
       return send(res, 201, { ok: true, note: 'لو اتاح موعد هنوصلك برسالة (محاكاة في هذه النسخة)' });
@@ -452,11 +465,11 @@ const server = http.createServer(async (req, res) => {
       if (a.status === 'canceled') return send(res, 200, { ok: true, already: true });
       if (a.status === 'done') return send(res, 400, { error: 'زيارة مكتملة لا تلغى' });
       db.prepare("UPDATE appointments SET status='canceled' WHERE ref=?").run(a.ref);
-      queueReminder(a.phone, `تم إلغاء حجزك ${a.ref} في ${getSetting('clinic_name')}.`, todayLocal() + 'T' + toHM(new Date().getHours() * 60 + new Date().getMinutes()));
+      queueReminder(a.phone, `تم إلغاء حجزك ${a.ref} في ${getSetting('clinic_name')}.`, todayLocal() + 'T' + toHM(nowLocal().min));
       // waitlist promotion (simulated notification to everyone waiting on this doctor+date)
       const wl = db.prepare("SELECT * FROM waitlist WHERE doctor_id=? AND date=? AND status='waiting'").all(a.doctor_id, a.date);
       for (const w of wl) {
-        queueReminder(w.phone, `اتاح موعد مع ${db.prepare('SELECT name FROM doctors WHERE id=?').get(a.doctor_id).name} يوم ${a.date} في ${getSetting('clinic_name')}، احجز قبل ما يتاخد.`, todayLocal() + 'T' + toHM(new Date().getHours() * 60 + new Date().getMinutes()));
+        queueReminder(w.phone, `اتاح موعد مع ${db.prepare('SELECT name FROM doctors WHERE id=?').get(a.doctor_id).name} يوم ${a.date} في ${getSetting('clinic_name')}، احجز قبل ما يتاخد.`, todayLocal() + 'T' + toHM(nowLocal().min));
         db.prepare("UPDATE waitlist SET status='notified' WHERE id=?").run(w.id);
       }
       return send(res, 200, { ok: true, waitlist_notified: wl.length, reminders: 'simulated' });
@@ -509,7 +522,7 @@ const server = http.createServer(async (req, res) => {
       if (b.status === 'canceled') {
         const wl = db.prepare("SELECT * FROM waitlist WHERE doctor_id=? AND date=? AND status='waiting'").all(a.doctor_id, a.date);
         for (const w of wl) {
-          queueReminder(w.phone, `اتاح موعد يوم ${a.date} في ${getSetting('clinic_name')}، احجز قبل ما يتاخد.`, todayLocal() + 'T' + toHM(new Date().getHours() * 60 + new Date().getMinutes()));
+          queueReminder(w.phone, `اتاح موعد يوم ${a.date} في ${getSetting('clinic_name')}، احجز قبل ما يتاخد.`, todayLocal() + 'T' + toHM(nowLocal().min));
           db.prepare("UPDATE waitlist SET status='notified' WHERE id=?").run(w.id);
         }
       }
@@ -527,7 +540,9 @@ const server = http.createServer(async (req, res) => {
       if (!doc) return send(res, 400, { error: 'طبيب غير صالح' });
       const vt = b.visitType === 'followup' ? 'followup' : 'new';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '') || !/^\d{2}:\d{2}$/.test(b.time || '')) return send(res, 400, { error: 'تاريخ أو وقت غير صالح' });
-      if (b.date < todayLocal() || b.date > addDays(todayLocal(), BOOKING_DAYS - 1)) return send(res, 400, { error: `خلال ${BOOKING_DAYS} يوما فقط` });
+      if (b.date < todayLocal()) return send(res, 400, { error: 'هذا التاريخ مضى، اختر تاريخا من اليوم أو بعده' });
+      if (b.date > addDays(todayLocal(), BOOKING_DAYS - 1)) return send(res, 400, { error: `خلال ${BOOKING_DAYS} يوما فقط` });
+      if (b.date === todayLocal() && toMin(b.time) <= nowLocal().min) return send(res, 400, { error: 'هذا الوقت مضى، اختر وقتا آخر' });
       const { slots, closed } = daySlots(b.date, doc);
       if (closed || !slots.includes(b.time)) return send(res, 400, { error: 'الموعد غير متاح' });
       const price = vt === 'new' ? doc.price_new : doc.price_followup;
@@ -607,8 +622,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (u.pathname === '/api/staff/reminders/run' && req.method === 'POST') {
       const s = need(req, res, 'reception'); if (!s) return;
-      const now = new Date();
-      const nowISO = todayLocal() + 'T' + toHM(now.getHours() * 60 + now.getMinutes());
+      const now = nowLocal();
+      const nowISO = now.date + 'T' + toHM(now.min);
       const due = db.prepare("SELECT COUNT(*) c FROM reminders WHERE status='pending' AND send_at<=?").get(nowISO).c;
       db.prepare("UPDATE reminders SET status='sent' WHERE status='pending' AND send_at<=?").run(nowISO);
       return send(res, 200, { ok: true, sent: due, simulated: true, note: 'محاكاة — لم تُرسل رسائل حقيقية' });

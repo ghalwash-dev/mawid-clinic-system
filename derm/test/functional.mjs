@@ -49,7 +49,7 @@ const days = (await J('/api/days?doctorId=' + doc1.id)).b;
 t('14 booking days', days.length === 14);
 t('Friday closed', days.filter(d => d.weekday === 5).every(d => d.closed));
 t('has at least 10 open days', days.filter(d => !d.closed).length >= 10);
-const openDay = days.find(d => !d.closed && d.open_slots > 0);
+const openDay = days.find(d => !d.closed && d.open_slots > 5) || days.find(d => !d.closed && d.open_slots > 0);
 const av = (await J(`/api/availability?doctorId=${doc1.id}&date=${openDay.date}`)).b;
 t('slots generated', av.slots.length > 5);
 t('slot duration honored (20min)', av.slot_min === 20);
